@@ -20,6 +20,7 @@ import {
   type BirthResult,
 } from './birth';
 
+/** 轻量参数解析：`--key value` 进 values，单独的 `--flag` 进 flags。 */
 function parseArgs(argv: string[]) {
   const values: Record<string, string> = {};
   const flags = new Set<string>();
@@ -57,6 +58,7 @@ function parseCompact(input: string): BirthSpec {
   return spec;
 }
 
+/** 把 A/B 两侧的参数合并成 BirthSpec；分字段优先于紧凑写法。 */
 function buildSpec(values: Record<string, string>, flags: Set<string>, side: 'a' | 'b'): BirthSpec {
   const compact = values[side] ? parseCompact(values[side]) : {};
   const pick = (field: string) => values[`${side}-${field}`] ?? values[`${side}${field}`];
@@ -117,6 +119,7 @@ function shortBirth(res: BirthResult) {
   return `${birthInfo.year}-${String(birthInfo.month).padStart(2, '0')}-${String(birthInfo.day).padStart(2, '0')} ${BRANCHES[meta.hour]}时 · ${meta.gender === 'male' ? '男' : '女'}${meta.place ? ` · ${meta.place.city}` : ''}`;
 }
 
+/** 输出单方速览：出生信息、命宫主星、夫妻宫与主要煞星。 */
 function sideBlock(title: string, res: BirthResult) {
   const { chart } = res;
   const ming = chart.palaces.find(p => p.isMingGong);
@@ -155,6 +158,7 @@ const COMPAT_RULES: { a: string[]; b: string[]; stars: string; label: string }[]
 
 const STAR_ORDER = ['★★★★★', '★★★★', '★★★', '★★', '★'];
 
+/** 在兼容规则表里找出双方命宫主星同时命中的条目。 */
 function matchCompat(aStars: string[], bStars: string[]): typeof COMPAT_RULES {
   const matched = COMPAT_RULES.filter(rule => {
     const forward =
@@ -168,6 +172,7 @@ function matchCompat(aStars: string[], bStars: string[]): typeof COMPAT_RULES {
   return matched.sort((x, y) => STAR_ORDER.indexOf(x.stars) - STAR_ORDER.indexOf(y.stars));
 }
 
+/** CLI 入口：解析双方参数 → 各自排盘 → 输出九节合盘报告。 */
 function main() {
   const { values, flags } = parseArgs(process.argv.slice(2));
 

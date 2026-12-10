@@ -17,6 +17,7 @@ const DIGITS = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九
 
 export class BirthError extends Error {}
 
+/** CLI/调用方传入的原始出生参数；字段都可选，由 resolveBirth 统一校验。 */
 export interface BirthSpec {
   date?: string;
   time?: string;
@@ -30,12 +31,14 @@ export interface BirthSpec {
   leap?: string;
 }
 
+/** 城市解析结果：省、市、经度（真太阳时校正用）。 */
 export interface PlaceInfo {
   province: string;
   city: string;
   longitude: number;
 }
 
+/** 解析过程的中间结果：实际采用的时辰、经度、换算说明、是否时辰不详。 */
 export interface BirthMeta {
   place: PlaceInfo | null;
   longitude?: number;
@@ -48,17 +51,20 @@ export interface BirthMeta {
   clockTime?: string;
 }
 
+/** 排盘最终产物：命盘 + 标准化出生信息 + 换算元数据。 */
 export interface BirthResult {
   chart: ZiweiChart;
   birthInfo: BirthInfo;
   meta: BirthMeta;
 }
 
+/** 农历月份名；负数表示闰月。 */
 export function lunarMonthName(month: number) {
   const n = Math.abs(month);
   return `${month < 0 ? '闰' : ''}${LUNAR_MONTHS[n - 1] ?? n}月`;
 }
 
+/** 农历日名：初一…初十、十一…二十、廿一…三十。 */
 export function lunarDayName(day: number) {
   if (day === 10) return '初十';
   if (day === 20) return '二十';
@@ -84,6 +90,7 @@ function normalizePlace(name: string) {
   return name.replace(/[省市自治区特别行政区]/g, '').trim();
 }
 
+/** 按省/市/区县模糊匹配城市；匹配不到返回 null，由调用方报错。 */
 export function findCity(query: string): PlaceInfo | null {
   const q = normalizePlace(query);
   if (!q) return null;
@@ -114,6 +121,7 @@ export function findCity(query: string): PlaceInfo | null {
 }
 
 /** 与网页端 BirthForm 一致的简化真太阳时换算（只做经度修正） */
+/** 钟表时间 + 经度 → 真太阳时对应的时辰下标（0=子）。 */
 export function trueSolarBranch(clockHour: number, clockMinute: number, longitude: number) {
   const clockMinutes = clockHour * 60 + clockMinute;
   const offsetMinutes = (longitude - 120) * 4;
@@ -124,6 +132,7 @@ export function trueSolarBranch(clockHour: number, clockMinute: number, longitud
   return { offsetMinutes, branch, solarLabel: `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}` };
 }
 
+/** 把「子/1/午」等写法解析成时辰下标；非法返回 null。 */
 export function parseBranch(input: string): number | null {
   const idx = BRANCHES.indexOf(input);
   if (idx >= 0) return idx;
@@ -132,6 +141,7 @@ export function parseBranch(input: string): number | null {
   return null;
 }
 
+/** 入口：校验参数 → 公历/农历转换 → 真太阳时 → 调引擎排盘。 */
 export function resolveBirth(spec: BirthSpec): BirthResult {
   if (!spec.date) throw new BirthError('缺少出生日期');
   const dateMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(spec.date);
@@ -239,6 +249,7 @@ export function resolveBirth(spec: BirthSpec): BirthResult {
 }
 
 /** 本宫 + 对宫 + 两个三合宫 */
+/** 三方四正：本宫 + 对宫 + 两个三合宫。 */
 export function sanFangSiZheng(palaces: Palace[], branch: number): Palace[] {
   const wanted = [branch, (branch + 6) % 12, (branch + 4) % 12, (branch + 8) % 12];
   return wanted

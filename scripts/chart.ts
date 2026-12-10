@@ -19,6 +19,7 @@ import {
   type BirthResult,
 } from './birth';
 
+/** 轻量参数解析：`--key value` 进 values，单独的 `--flag` 进 flags。 */
 function parseArgs(argv: string[]) {
   const values: Record<string, string> = {};
   const flags = new Set<string>();
@@ -37,12 +38,14 @@ function parseArgs(argv: string[]) {
   return { values, flags };
 }
 
+/** 星曜显示名：主星名 + 亮度（庙旺得利平不陷）+ 四化标记。 */
 function starLabel(star: Star) {
   const brightness = star.brightnessRaw ? `(${star.brightnessRaw})` : '';
   const hua = star.siHua ? `化${star.siHua}` : '';
   return `${star.name}${brightness}${hua}`;
 }
 
+/** 把一宫渲染成 Markdown 表格行；空宫会标注借对宫及所借星曜。 */
 function palaceRow(p: Palace) {
   const major = p.stars.filter(s => s.type === 'major').map(starLabel);
   const minor = p.stars.filter(s => s.type === 'minor').map(starLabel);
@@ -64,6 +67,7 @@ function palaceRow(p: Palace) {
   return `| ${name} | ${ganzhi} | ${age} | ${main} | ${minor.join('、') || '—'} | ${lucky.join('、') || '—'} | ${sha.join('、') || '—'} | ${self || '—'} |`;
 }
 
+/** 命令行帮助：必填、时间二选一、可选参数三段。 */
 function usage() {
   return `紫微斗数排盘
 
@@ -86,6 +90,7 @@ function usage() {
   --help                显示本帮助`;
 }
 
+/** 把命盘渲染成 Markdown：基本信息 → 四化 → 十二宫 → 运势 → 格局。 */
 function render({ chart, birthInfo, meta }: BirthResult, withJson: boolean) {
   const { lunarInfo } = chart;
   const { unknownTime, hour, gender, place, clockNote, solarNote, lunarConverted, clockTime } = meta;
@@ -187,6 +192,7 @@ function render({ chart, birthInfo, meta }: BirthResult, withJson: boolean) {
   }
 }
 
+/** CLI 入口：解析参数 → 校验必填 → 排盘 → 渲染；BirthError 只打印人话。 */
 function main() {
   const { values, flags } = parseArgs(process.argv.slice(2));
 

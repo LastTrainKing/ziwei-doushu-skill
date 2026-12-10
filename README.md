@@ -1,3 +1,15 @@
+<p align="center">
+  <img src="docs/banner.svg" alt="紫微斗数排盘 Skill" width="100%">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square" alt="Node.js">
+  <img src="https://img.shields.io/badge/offline-no%20API%20key-22C55E?style=flat-square" alt="Offline">
+  <img src="https://img.shields.io/badge/rules-1100%2B-7C3AED?style=flat-square" alt="1100+ rules">
+  <img src="https://img.shields.io/badge/license-MIT-F59E0B?style=flat-square" alt="MIT">
+</p>
+
 # 紫微斗数排盘 Skill
 
 > 报个生辰，直接出盘。本地引擎，离线可用，不需要 API Key。
@@ -5,6 +17,29 @@
 把开源项目 [Renhuai123/ziwei-doushu](https://github.com/Renhuai123/ziwei-doushu) 的排盘引擎抽出来，封装成一个可以装进 AI 助手的 **Skill**：对话里说一句出生信息，就能得到结构化的十二宫命盘，并按倪海厦体系解读。
 
 原项目是一个 Next.js 网站，排盘虽然全在浏览器端完成，但要开网页、点表单。这个仓库把它变成一条命令。
+
+## 目录
+
+- [30 秒看懂](#30-秒看懂)
+- [特性](#特性)
+- [快速开始](#快速开始)
+- [命令行用法](#命令行用法)
+- [输出示例](#输出示例)
+- [作为 WorkBuddy Skill 使用](#作为-workbuddy-skill-使用)
+- [作为 Expert 使用](#作为-expert-使用)
+- [目录结构](#目录结构)
+- [口径说明](#口径说明)
+
+## 30 秒看懂
+
+| 你想知道 | 答案 |
+|---|---|
+| 它是什么 | 一个本地排盘引擎 + CLI + Skill 封装，不是网站，也不是在线服务 |
+| 输入什么 | 公历/农历日期、时间或时辰、出生城市、性别；城市用于真太阳时校正 |
+| 输出什么 | 十二宫、主星亮度、辅星/吉星/煞星、生年四化、宫干自化、大限、格局判定 |
+| 会不会联网 | 不会。所有计算在本地完成，不调用任何接口，不需要 API Key |
+| 解读从哪来 | 仓库提供结构化命盘 + 古籍规则；解读由接入的模型按 `references/` 口径完成 |
+| 和上游的区别 | 上游是 Next.js 网页；本仓库把引擎抽成可命令行、可 Skill 安装的形态 |
 
 ---
 
